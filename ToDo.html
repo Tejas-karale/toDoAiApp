@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Task Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .user-section {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .user-display {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #f8f9fa;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .user-icon {
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .change-user-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 0.9em;
+            text-decoration: underline;
+            margin-left: 10px;
+        }
+
+        .change-user-btn:hover {
+            color: #5568d3;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal-content h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            margin-bottom: 20px;
+        }
+
+        .modal-content input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .modal-btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .modal-btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .modal-btn-secondary {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .modal-btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .date {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        #taskInput {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border 0.3s;
+        }
+
+        #taskInput:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        select, input[type="date"] {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 0.95em;
+            cursor: pointer;
+            background: white;
+        }
+
+        select:focus, input[type="date"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .label-select {
+            min-width: 120px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-add {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-add:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            font-size: 0.9em;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .bulk-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .bulk-label {
+            font-size: 0.9em;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .bulk-select {
+            padding: 8px 12px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 0.9em;
+            cursor: pointer;
+            background: white;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .bulk-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-bulk-delete {
+            padding: 8px 16px;
+            border: 2px solid #f44336;
+            background: white;
+            color: #f44336;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-bulk-delete:hover {
+            background: #f44336;
+            color: white;
+        }
+
+        .tasks-list {
+            list-style: none;
+        }
+
+        .task-item {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .task-main-row {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .task-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+        }
+
+        .task-item.follow-up {
+            border-left-color: #ff9800;
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            accent-color: #667eea;
+            flex-shrink: 0;
+        }
+
+        .task-content {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .task-text {
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .label-badge {
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 600;
+            color: white;
+        }
+
+        .label-todo { background: #2196F3; }
+        .label-in-progress { background: #FF9800; }
+        .label-done { background: #4CAF50; }
+        .label-queue { background: #9C27B0; }
+
+        .date-badge {
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 600;
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .date-badge.overdue {
+            background: #f44336;
+            color: white;
+        }
+
+        .date-badge.today {
+            background: #ff9800;
+            color: white;
+        }
+
+        .date-badge.upcoming {
+            background: #4caf50;
+            color: white;
+        }
+
+        .follow-up-badge {
+            background: #ff9800;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .task-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            min-width: 280px;
+        }
+
+        .action-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .action-label {
+            font-size: 0.85em;
+            color: #666;
+            font-weight: 600;
+            min-width: 50px;
+        }
+
+        .label-change-select {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.85em;
+            cursor: pointer;
+            background: white;
+            font-weight: 600;
+        }
+
+        .label-change-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .task-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 600;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-follow {
+            background: #ff9800;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-follow:hover {
+            background: #f57c00;
+        }
+
+        .btn-follow.active {
+            background: #f57c00;
+        }
+
+        .btn-delete {
+            background: #f44336;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-delete:hover {
+            background: #d32f2f;
+        }
+
+        .comment-section {
+            border-top: 2px solid #e0e0e0;
+            padding-top: 15px;
+            margin-top: 10px;
+        }
+
+        .comment-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            color: #666;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .comment-textarea {
+            width: 100%;
+            min-height: 60px;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95em;
+            resize: vertical;
+            transition: border 0.3s;
+        }
+
+        .comment-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .comment-textarea.has-content {
+            border-color: #4caf50;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+                    @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .input-row {
+                flex-direction: column;
+            }
+
+            .input-group {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            select, input[type="date"] {
+                width: 100%;
+            }
+
+            .filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-buttons {
+                justify-content: center;
+            }
+
+            .bulk-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .bulk-select, .btn-bulk-delete {
+                width: 100%;
+            }
+
+            .task-main-row {
+                grid-template-columns: auto 1fr;
+                gap: 15px;
+            }
+
+            .task-actions {
+                grid-column: 1 / -1;
+                grid-template-columns: 1fr;
+                width: 100%;
+            }
+
+            .action-group {
+                width: 100%;
+            }
+
+            .label-change-select {
+                width: 100%;
+            }
+
+            .task-buttons {
+                width: 100%;
+            }
+
+            .btn-small {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 My Daily Tasks</h1>
+        
+        <div class="user-section">
+            <div class="user-display">
+                <div class="user-icon" id="userIcon">U</div>
+                <span id="userName">User</span>
+                <button class="change-user-btn" onclick="showUserModal()">Change User</button>
+            </div>
+        </div>
+        
+        <div class="date" id="currentDate"></div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number" id="totalTasks">0</div>
+                <div class="stat-label">Total Tasks</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="todoTasks">0</div>
+                <div class="stat-label">To Do</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="inProgressTasks">0</div>
+                <div class="stat-label">In Progress</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="doneTasks">0</div>
+                <div class="stat-label">Done</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="queueTasks">0</div>
+                <div class="stat-label">Queue</div>
+            </div>
+        </div>
+
+        <div class="input-section">
+            <div class="input-row">
+                <input 
+                    type="text" 
+                    id="taskInput" 
+                    placeholder="What do you need to do today?"
+                    onkeypress="if(event.key === 'Enter') addTask()"
+                >
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label style="font-weight: 600; color: #666;">Label:</label>
+                    <select id="labelSelect" class="label-select">
+                        <option value="todo">To Do</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="done">Done</option>
+                        <option value="queue">Queue</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label style="font-weight: 600; color: #666;">Due Date:</label>
+                    <input type="date" id="dateInput">
+                </div>
+                <button class="btn btn-add" onclick="addTask()">+ Add Task</button>
+            </div>
+        </div>
+
+        <div class="filters">
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterTasks('all')">All</button>
+                <button class="filter-btn" onclick="filterTasks('todo')">To Do</button>
+                <button class="filter-btn" onclick="filterTasks('in-progress')">In Progress</button>
+                <button class="filter-btn" onclick="filterTasks('done')">Done</button>
+                <button class="filter-btn" onclick="filterTasks('queue')">Queue</button>
+                <button class="filter-btn" onclick="filterTasks('follow-up')">Follow-ups</button>
+                <button class="filter-btn" onclick="filterTasks('overdue')">⚠️ Overdue</button>
+                <button class="filter-btn" onclick="filterTasks('today')">📅 Today</button>
+                <button class="filter-btn" onclick="filterTasks('upcoming')">📆 Upcoming</button>
+                <button class="filter-btn" onclick="filterTasks('no-date')">📭 No Date</button>
+            </div>
+            <div class="bulk-actions">
+                <span class="bulk-label">Quick Actions:</span>
+                <select class="bulk-select" id="bulkLabelSelect" onchange="bulkChangeLabel()">
+                    <option value="">Change All Labels...</option>
+                    <option value="todo">All → To Do</option>
+                    <option value="in-progress">All → In Progress</option>
+                    <option value="done">All → Done</option>
+                    <option value="queue">All → Queue</option>
+                </select>
+                <button class="btn-bulk-delete" onclick="deleteCompleted()" style="background: white; border-color: #ff9800; color: #ff9800;">🗑️ Delete Completed</button>
+                <button class="btn-bulk-delete" onclick="bulkDelete()">🗑️ Delete All</button>
+            </div>
+        </div>
+
+        <ul class="tasks-list" id="tasksList">
+            <div class="empty-state">
+                <div class="empty-state-icon">✨</div>
+                <p>No tasks yet. Add one to get started!</p>
+            </div>
+        </ul>
+    </div>
+
+    <!-- User Modal -->
+    <div class="modal" id="userModal">
+        <div class="modal-content">
+            <h2>👤 Enter Your Name</h2>
+            <input 
+                type="text" 
+                id="userNameInput" 
+                placeholder="Your name..."
+                onkeypress="if(event.key === 'Enter') saveUserName()"
+            >
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-secondary" onclick="closeUserModal()">Cancel</button>
+                <button class="modal-btn modal-btn-primary" onclick="saveUserName()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var tasks = [];
+        var currentFilter = 'all';
+        var currentUser = 'User';
+
+        // Initialize on page load
+        function initApp() {
+            loadUserName();
+            loadTasks();
+            updateDate();
+            renderTasks();
+            
+            // Show user modal if no user is set
+            if (currentUser === 'User') {
+                showUserModal();
+            }
+        }
+
+        // User management functions
+        function loadUserName() {
+            var savedUser = getUserData();
+            if (savedUser && savedUser.name) {
+                currentUser = savedUser.name;
+                updateUserDisplay();
+            }
+        }
+
+        function saveUserNameToMemory(name) {
+            currentUser = name;
+            var userData = getUserData() || {};
+            userData.name = name;
+            saveUserData(userData);
+            updateUserDisplay();
+        }
+
+        function updateUserDisplay() {
+            document.getElementById('userName').textContent = currentUser;
+            document.getElementById('userIcon').textContent = currentUser.charAt(0).toUpperCase();
+        }
+
+        function showUserModal() {
+            document.getElementById('userModal').classList.add('active');
+            document.getElementById('userNameInput').value = currentUser === 'User' ? '' : currentUser;
+            document.getElementById('userNameInput').focus();
+        }
+
+        function closeUserModal() {
+            if (currentUser === 'User') {
+                alert('Please enter your name to use the task manager!');
+                return;
+            }
+            document.getElementById('userModal').classList.remove('active');
+        }
+
+        function saveUserName() {
+            var name = document.getElementById('userNameInput').value.trim();
+            if (name === '') {
+                alert('Please enter a name!');
+                return;
+            }
+            
+            var oldUser = currentUser;
+            saveUserNameToMemory(name);
+            
+            // If switching users, load their tasks
+            if (oldUser !== name) {
+                loadTasks();
+                renderTasks();
+                updateStats();
+            }
+            
+            closeUserModal();
+        }
+
+        // Simple in-memory storage system (keyed by username)
+        var allUsersData = {};
+
+        function getUserData() {
+            return allUsersData[currentUser];
+        }
+
+        function saveUserData(data) {
+            allUsersData[currentUser] = data;
+        }
+
+        function loadTasks() {
+            var userData = getUserData();
+            if (userData && userData.tasks) {
+                tasks = userData.tasks;
+            } else {
+                tasks = [];
+            }
+        }
+
+        function saveTasks() {
+            var userData = getUserData() || {};
+            userData.tasks = tasks;
+            saveUserData(userData);
+        }
+
+        // Display current date
+        function updateDate() {
+            var options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', options);
+        }
+
+        // Get date status
+        function getDateStatus(dueDate) {
+            if (!dueDate) return null;
+            
+            var today = new Date();
+            today.setHours(0, 0, 0, 0);
+            var due = new Date(dueDate);
+            due.setHours(0, 0, 0, 0);
+            
+            if (due < today) return 'overdue';
+            if (due.getTime() === today.getTime()) return 'today';
+            return 'upcoming';
+        }
+
+        // Format date for display
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            var date = new Date(dateString);
+            var options = { month: 'short', day: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+
+        // Add new task
+        function addTask() {
+            var input = document.getElementById('taskInput');
+            var labelSelect = document.getElementById('labelSelect');
+            var dateInput = document.getElementById('dateInput');
+            
+            var taskText = input.value.trim();
+
+            if (taskText === '') {
+                alert('Please enter a task!');
+                return;
+            }
+
+            var task = {
+                id: Date.now(),
+                text: taskText,
+                label: labelSelect.value,
+                dueDate: dateInput.value || null,
+                completed: false,
+                followUp: false,
+                comment: ''
+            };
+
+            tasks.push(task);
+            input.value = '';
+            dateInput.value = '';
+            labelSelect.value = 'todo';
+            
+            saveTasks();
+            renderTasks();
+            updateStats();
+        }
+
+        // Toggle task completion
+        function toggleComplete(id) {
+            for (var i = 0; i < tasks.length; i++) {
+                if (tasks[i].id === id) {
+                    tasks[i].completed = !tasks[i].completed;
+                    break;
+                }
+            }
+            saveTasks();
+            renderTasks();
+            updateStats();
+        }
+
+        // Change task label
+        function changeLabel(id, newLabel) {
+            for (var i = 0; i < tasks.length; i++) {
+                if (tasks[i].id === id) {
+                    tasks[i].label = newLabel;
+                    break;
+                }
+            }
+            saveTasks();
+            renderTasks();
+            updateStats();
+        }
+
+        // Toggle follow-up
+        function toggleFollowUp(id) {
+            for (var i = 0; i < tasks.length; i++) {
+                if (tasks[i].id === id) {
+                    tasks[i].followUp = !tasks[i].followUp;
+                    break;
+                }
+            }
+            saveTasks();
+            renderTasks();
+            updateStats();
+        }
+
+        // Update task comment
+        function updateComment(id, comment) {
+            for (var i = 0; i < tasks.length; i++) {
+                if (tasks[i].id === id) {
+                    tasks[i].comment = comment;
+                    break;
+                }
+            }
+            saveTasks();
+        }
+
+        // Delete single task - COMPLETELY REWRITTEN
+        window.deleteTask = function(taskId) {
+            if (!confirm('Delete this task?')) {
+                return;
+            }
+            
+            var newTasks = [];
+            for (var i = 0; i < tasks.length; i++) {
+                if (tasks[i].id !== taskId) {
+                    newTasks.push(tasks[i]);
+                }
+            }
+            
+            tasks = newTasks;
+            saveTasks();
+            renderTasks();
+            updateStats();
+        };
+
+        // Delete completed tasks
+        function deleteCompleted() {
+            var completedCount = 0;
+            for (var i = 0; i < tasks.length; i++) {
+                if (tasks[i].completed) completedCount++;
+            }
+            
+            if (completedCount === 0) {
+                alert('No completed tasks to delete!');
+                return;
+            }
+            
+            if (confirm('Delete all ' + completedCount + ' completed tasks?')) {
+                var newTasks = [];
+                for (var i = 0; i < tasks.length; i++) {
+                    if (!tasks[i].completed) {
+                        newTasks.push(tasks[i]);
+                    }
+                }
+                tasks = newTasks;
+                saveTasks();
+                renderTasks();
+                updateStats();
+            }
+        }
+
+        // Bulk change all labels
+        function bulkChangeLabel() {
+            var select = document.getElementById('bulkLabelSelect');
+            var newLabel = select.value;
+            
+            if (!newLabel) return;
+            
+            if (confirm('Change ALL tasks to "' + getLabelName(newLabel) + '"?')) {
+                for (var i = 0; i < tasks.length; i++) {
+                    tasks[i].label = newLabel;
+                }
+                saveTasks();
+                renderTasks();
+                updateStats();
+            }
+            
+            select.value = '';
+        }
+
+        // Bulk delete all tasks
+        function bulkDelete() {
+            if (tasks.length === 0) {
+                alert('No tasks to delete!');
+                return;
+            }
+            
+            if (confirm('Delete ALL ' + tasks.length + ' tasks? This cannot be undone!')) {
+                tasks = [];
+                saveTasks();
+                renderTasks();
+                updateStats();
+            }
+        }
+
+        // Filter tasks
+        function filterTasks(filter) {
+            currentFilter = filter;
+            
+            var buttons = document.querySelectorAll('.filter-btn');
+            for (var i = 0; i < buttons.length; i++) {
+                buttons[i].classList.remove('active');
+            }
+            event.target.classList.add('active');
+            
+            renderTasks();
+        }
+
+        // Get label display name
+        function getLabelName(label) {
+            var labels = {
+                'todo': 'To Do',
+                'in-progress': 'In Progress',
+                'done': 'Done',
+                'queue': 'Queue'
+            };
+            return labels[label] || label;
+        }
+
+        // Render tasks
+        function renderTasks() {
+            var tasksList = document.getElementById('tasksList');
+            var filteredTasks = [];
+            
+            for (var i = 0; i < tasks.length; i++) {
+                var task = tasks[i];
+                var include = false;
+                
+                if (currentFilter === 'all') {
+                    include = true;
+                } else if (currentFilter === 'todo' && task.label === 'todo') {
+                    include = true;
+                } else if (currentFilter === 'in-progress' && task.label === 'in-progress') {
+                    include = true;
+                } else if (currentFilter === 'done' && task.label === 'done') {
+                    include = true;
+                } else if (currentFilter === 'queue' && task.label === 'queue') {
+                    include = true;
+                } else if (currentFilter === 'follow-up' && task.followUp) {
+                    include = true;
+                } else if (currentFilter === 'overdue' && task.dueDate && getDateStatus(task.dueDate) === 'overdue') {
+                    include = true;
+                } else if (currentFilter === 'today' && task.dueDate && getDateStatus(task.dueDate) === 'today') {
+                    include = true;
+                } else if (currentFilter === 'upcoming' && task.dueDate && getDateStatus(task.dueDate) === 'upcoming') {
+                    include = true;
+                } else if (currentFilter === 'no-date' && !task.dueDate) {
+                    include = true;
+                }
+                
+                if (include) {
+                    filteredTasks.push(task);
+                }
+            }
+
+            if (filteredTasks.length === 0) {
+                tasksList.innerHTML = '<div class="empty-state"><div class="empty-state-icon">✨</div><p>' + 
+                    (currentFilter === 'all' ? 'No tasks yet. Add one to get started!' : 'No ' + currentFilter + ' tasks!') + 
+                    '</p></div>';
+                return;
+            }
+
+            var html = '';
+            for (var i = 0; i < filteredTasks.length; i++) {
+                var task = filteredTasks[i];
+                var dateStatus = getDateStatus(task.dueDate);
+                
+                html += '<li class="task-item ' + (task.completed ? 'completed' : '') + ' ' + (task.followUp ? 'follow-up' : '') + '">';
+                html += '<div class="task-main-row">';
+                html += '<input type="checkbox" class="checkbox" ' + (task.completed ? 'checked' : '') + ' onclick="toggleComplete(' + task.id + ')">';
+                html += '<div class="task-content">';
+                html += '<div class="task-text">' + task.text + '</div>';
+                html += '<div class="task-meta">';
+                html += '<span class="label-badge label-' + task.label + '">' + getLabelName(task.label) + '</span>';
+                
+                if (task.dueDate) {
+                    var icon = dateStatus === 'overdue' ? '⚠️ ' : (dateStatus === 'today' ? '📅 ' : '');
+                    html += '<span class="date-badge ' + (dateStatus || '') + '">' + icon + formatDate(task.dueDate) + '</span>';
+                }
+                
+                if (task.followUp) {
+                    html += '<span class="follow-up-badge">📌 Follow-up</span>';
+                }
+                
+                html += '</div></div>';
+                html += '<div class="task-actions">';
+                html += '<div class="action-group">';
+                html += '<span class="action-label">Label:</span>';
+                html += '<select class="label-change-select" onchange="changeLabel(' + task.id + ', this.value)">';
+                html += '<option value="todo"' + (task.label === 'todo' ? ' selected' : '') + '>To Do</option>';
+                html += '<option value="in-progress"' + (task.label === 'in-progress' ? ' selected' : '') + '>In Progress</option>';
+                html += '<option value="done"' + (task.label === 'done' ? ' selected' : '') + '>Done</option>';
+                html += '<option value="queue"' + (task.label === 'queue' ? ' selected' : '') + '>Queue</option>';
+                html += '</select></div>';
+                html += '<div class="task-buttons">';
+                html += '<button class="btn-small btn-follow ' + (task.followUp ? 'active' : '') + '" onclick="toggleFollowUp(' + task.id + ')">📌 Follow-up</button>';
+                html += '<button class="btn-small btn-delete" onclick="deleteTask(' + task.id + ')">🗑️ Delete</button>';
+                html += '</div></div>';
+                html += '</div>';
+                
+                // Comment section
+                html += '<div class="comment-section">';
+                html += '<div class="comment-header">💬 Notes / Comments</div>';
+                html += '<textarea class="comment-textarea ' + (task.comment ? 'has-content' : '') + '" ';
+                html += 'placeholder="Add notes or comments about this task..." ';
+                html += 'oninput="updateComment(' + task.id + ', this.value)">';
+                html += (task.comment || '');
+                html += '</textarea>';
+                html += '</div>';
+                
+                html += '</li>';
+            }
+            
+            tasksList.innerHTML = html;
+        }
+
+        // Update statistics
+        function updateStats() {
+            var todoCount = 0, inProgressCount = 0, doneCount = 0, queueCount = 0;
+            
+            for (var i = 0; i < tasks.length; i++) {
+                if (tasks[i].label === 'todo') todoCount++;
+                else if (tasks[i].label === 'in-progress') inProgressCount++;
+                else if (tasks[i].label === 'done') doneCount++;
+                else if (tasks[i].label === 'queue') queueCount++;
+            }
+            
+            document.getElementById('totalTasks').textContent = tasks.length;
+            document.getElementById('todoTasks').textContent = todoCount;
+            document.getElementById('inProgressTasks').textContent = inProgressCount;
+            document.getElementById('doneTasks').textContent = doneCount;
+            document.getElementById('queueTasks').textContent = queueCount;
+        }
+
+        // Initialize
+        initApp();
+    </script>
+</body>
+</html>
